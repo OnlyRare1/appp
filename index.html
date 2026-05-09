@@ -56,6 +56,17 @@
             font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
             overflow-x: hidden;
+            /* Prevent text selection globally as a basic deterrent */
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* Re-enable selection for forms so users can type normally */
+        input, select, textarea {
+            -webkit-user-select: auto;
+            -ms-user-select: auto;
+            user-select: auto;
         }
 
         h1, h2, h3, h4, .font-amiri {
@@ -825,6 +836,43 @@
         window.onload = function() {
             initThreeJS();
         };
+
+        
+        // 1. Disable Right-Click (Context Menu)
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        // 2. Disable Keyboard Shortcuts for Developer Tools and Saving
+        document.addEventListener('keydown', function(e) {
+            // Block F12
+            if (e.key === 'F12' || e.keyCode === 123) {
+                e.preventDefault();
+            }
+            // Block Ctrl+Shift+I (Windows/Linux) or Cmd+Opt+I (Mac) - Inspect
+            if ((e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i')) || (e.metaKey && e.altKey && (e.key === 'I' || e.key === 'i'))) {
+                e.preventDefault();
+            }
+            // Block Ctrl+Shift+J (Windows/Linux) or Cmd+Opt+J (Mac) - Console
+            if ((e.ctrlKey && e.shiftKey && (e.key === 'J' || e.key === 'j')) || (e.metaKey && e.altKey && (e.key === 'J' || e.key === 'j'))) {
+                e.preventDefault();
+            }
+            // Block Ctrl+U (Windows/Linux) or Cmd+U (Mac) - View Source
+            if ((e.ctrlKey && (e.key === 'U' || e.key === 'u')) || (e.metaKey && (e.key === 'U' || e.key === 'u'))) {
+                e.preventDefault();
+            }
+            // Block Ctrl+S (Windows/Linux) or Cmd+S (Mac) - Save Page
+            if ((e.ctrlKey && (e.key === 'S' || e.key === 's')) || (e.metaKey && (e.key === 'S' || e.key === 's'))) {
+                e.preventDefault();
+            }
+            // Block Ctrl+C (Copy) just in case text is somehow selected
+            if ((e.ctrlKey && (e.key === 'C' || e.key === 'c')) || (e.metaKey && (e.key === 'C' || e.key === 'c'))) {
+                // Allow copy if the user is inside an input field (like typing their name)
+                if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                    e.preventDefault();
+                }
+            }
+        });
 
     </script>
 </body>
