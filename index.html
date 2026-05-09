@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shahzaib Quran Academy</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Three.js for 3D Elements -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#064e3b',   /* Deep Emerald Green */
+                        primaryLight: '#059669',
+                        secondary: '#d97706', /* Gold */
+                        secondaryLight: '#f59e0b',
+                        dark: '#111827',
+                        light: '#f9fafb'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Amiri', 'serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-amiri {
+            font-family: 'Amiri', serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #064e3b;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #059669;
+        }
+
+        /* Glassmorphism utility */
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Scroll Reveal Utility Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Canvas Wrapper */
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        /* Interactive element wrapper above canvas */
+        .hero-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Credit Card Mockup Style */
+        .credit-card {
+            background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased">
+
+    <nav class="fixed w-full z-50 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-white text-xl shadow-lg">
+                        <i class="fa-solid fa-book-quran"></i>
+                    </div>
+                    <a href="#" class="text-2xl font-bold font-amiri text-primary">Shahzaib<span class="text-secondary">Academy</span></a>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-gray-700 hover:text-primary font-semibold transition">Home</a>
+                    <a href="#trial" class="text-gray-700 hover:text-primary font-semibold transition">Free Trial</a>
+                    <a href="#courses" class="text-gray-700 hover:text-primary font-semibold transition">Courses</a>
+                    <a href="#payment" class="text-gray-700 hover:text-primary font-semibold transition">Pricing</a>
+                    <a href="#trial" class="bg-primary hover:bg-primaryLight text-white px-6 py-2 rounded-full font-semibold transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5">Enroll Now</a>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-700 hover:text-primary focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-xl absolute w-full">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">Home</a>
+                <a href="#trial" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">Free Trial</a>
+                <a href="#courses" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">Courses</a>
+                <a href="#payment" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">Payment</a>
+            </div>
+        </div>
+    </nav>
+
+    <section id="home" class="relative min-h-screen flex items-center overflow-hidden bg-gradient-to-br from-green-50 to-emerald-100 pt-20">
+        <!-- 3D Canvas Container -->
+        <div id="hero-canvas"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full hero-content grid md:grid-cols-2 gap-12 items-center">
+            <div class="reveal">
+                <span class="inline-block py-1 px-3 rounded-full bg-secondary/20 text-secondaryLight font-semibold text-sm mb-4 border border-secondary/30">
+                    <i class="fa-solid fa-star mr-2"></i>Premium Online Islamic Education
+                </span>
+                <h1 class="text-5xl md:text-6xl font-bold leading-tight mb-6 text-gray-900">
+                    Enlighten Your Heart with <span class="text-primary block mt-2">The Holy Quran</span>
+                </h1>
+                <p class="text-lg text-gray-600 mb-8 max-w-lg">
+                    Join Shahzaib Quran Academy to master Quranic recitation, Tajweed, and Hifz from the comfort of your home. Interactive online sessions with certified scholars.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="#trial" class="text-center bg-primary hover:bg-primaryLight text-white px-8 py-4 rounded-xl font-bold text-lg shadow-xl shadow-primary/30 transition transform hover:-translate-y-1">
+                        Start 3-Day Free Trial
+                    </a>
+                    <a href="#courses" class="text-center bg-white hover:bg-gray-50 text-primary border-2 border-primary/20 px-8 py-4 rounded-xl font-bold text-lg shadow-lg transition transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play-circle"></i> View Courses
+                    </a>
+                </div>
+                
+                <div class="mt-10 flex items-center gap-4 text-sm text-gray-500 font-medium">
+                    <div class="flex -space-x-2">
+                        <img class="w-8 h-8 rounded-full border-2 border-white" src="https://placehold.co/100x100/064e3b/ffffff?text=1" alt="Student">
+                        <img class="w-8 h-8 rounded-full border-2 border-white" src="https://placehold.co/100x100/d97706/ffffff?text=2" alt="Student">
+                        <img class="w-8 h-8 rounded-full border-2 border-white" src="https://placehold.co/100x100/3b82f6/ffffff?text=3" alt="Student">
+                    </div>
+                    <p>Join 500+ happy students worldwide</p>
+                </div>
+            </div>
+            <!-- Right side is left empty for the 3D rotating star to have space visually -->
+            <div class="hidden md:block h-[500px] w-full"></div> 
+        </div>
+    </section>
+
+    <section id="trial" class="py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass rounded-3xl p-8 md:p-14 shadow-2xl reveal relative overflow-hidden bg-gradient-to-r from-primary to-primaryLight text-white">
+                <!-- Decorative background pattern -->
+                <div class="absolute top-0 right-0 opacity-10 pointer-events-none transform translate-x-1/4 -translate-y-1/4 scale-150 text-9xl">
+                    <i class="fa-solid fa-mosque"></i>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-12 items-center relative z-10">
+                    <div>
+                        <h2 class="text-4xl font-bold font-amiri mb-4">Experience Our Teaching For Free</h2>
+                        <h3 class="text-2xl font-semibold text-secondary mb-6">Exclusive 3-Day Free Trial</h3>
+                        <p class="text-gray-100 mb-8 text-lg">
+                            We are confident in our certified tutors and interactive learning methods. Take a 3-day full-access trial to evaluate our classes with absolutely zero obligation.
+                        </p>
+                        
+                        <ul class="space-y-4 mb-8">
+                            <li class="flex items-center gap-3 text-lg">
+                                <div class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-check text-white"></i>
+                                </div>
+                                1-on-1 Personalized Live Sessions
+                            </li>
+                            <li class="flex items-center gap-3 text-lg">
+                                <div class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-check text-white"></i>
+                                </div>
+                                Flexible Timings (24/7 Availability)
+                            </li>
+                            <li class="flex items-center gap-3 text-lg">
+                                <div class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-check text-white"></i>
+                                </div>
+                                Evaluation Report on Day 3
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Trial Registration Form -->
+                    <div class="bg-white text-gray-800 rounded-2xl p-8 shadow-xl">
+                        <h4 class="text-2xl font-bold mb-6 text-center text-primary">Claim Your Free Trial</h4>
+                        <form id="trial-form" class="space-y-4" onsubmit="event.preventDefault(); showModal('Success!', 'Your trial request has been submitted. Our team will contact you shortly to schedule your first class.');">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                <input type="text" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" placeholder="Enter your name">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                <input type="email" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" placeholder="Enter your email">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Select Course of Interest</label>
+                                <select class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                                    <option>Noorani Qaida (Beginners)</option>
+                                    <option>Quran Reading with Tajweed</option>
+                                    <option>Quran Memorization (Hifz)</option>
+                                    <option>Islamic Studies</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="w-full bg-secondary hover:bg-secondaryLight text-white font-bold py-3 px-4 rounded-lg shadow-md transition duration-300 transform hover:-translate-y-1 mt-4">
+                                Start My Free Trial Now
+                            </button>
+                            <p class="text-xs text-center text-gray-500 mt-4"><i class="fa-solid fa-lock mr-1"></i> No Credit Card Required</p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="courses" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-primary font-bold tracking-wide uppercase text-sm mb-2">Premium Education</h2>
+                <h3 class="text-4xl font-bold font-amiri text-gray-900 mb-4">Our Featured Courses</h3>
+                <div class="w-24 h-1 bg-secondary mx-auto rounded-full"></div>
+                <p class="mt-4 text-gray-600 max-w-2xl mx-auto">Structured curriculum designed for all age groups, delivered by expert scholars to ensure perfect pronunciation and deep understanding.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Course 1 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 transform hover:-translate-y-2 reveal">
+                    <div class="h-48 bg-emerald-100 relative flex items-center justify-center overflow-hidden group">
+                        <i class="fa-solid fa-book-open-reader text-6xl text-primary transition duration-500 group-hover:scale-125 group-hover:text-primaryLight"></i>
+                        <div class="absolute top-4 right-4 bg-secondary text-white text-xs font-bold px-3 py-1 rounded-full">Beginner</div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2">Noorani Qaida</h4>
+                        <p class="text-gray-600 text-sm mb-4">The foundational course for absolute beginners to learn the Arabic alphabet and basic pronunciation rules.</p>
+                        <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-100">
+                            <span class="text-primary font-bold">$30/mo</span>
+                            <a href="#payment" class="text-secondary hover:text-secondaryLight font-semibold text-sm">Enroll <i class="fa-solid fa-arrow-right ml-1"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course 2 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 transform hover:-translate-y-2 reveal delay-100">
+                    <div class="h-48 bg-emerald-100 relative flex items-center justify-center overflow-hidden group">
+                        <i class="fa-solid fa-headphones text-6xl text-primary transition duration-500 group-hover:scale-125 group-hover:text-primaryLight"></i>
+                        <div class="absolute top-4 right-4 bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-full">Intermediate</div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2">Quran with Tajweed</h4>
+                        <p class="text-gray-600 text-sm mb-4">Learn to recite the Holy Quran beautifully by applying all the rules of Tajweed correctly.</p>
+                        <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-100">
+                            <span class="text-primary font-bold">$40/mo</span>
+                            <a href="#payment" class="text-secondary hover:text-secondaryLight font-semibold text-sm">Enroll <i class="fa-solid fa-arrow-right ml-1"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course 3 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 transform hover:-translate-y-2 reveal delay-200">
+                    <div class="h-48 bg-emerald-100 relative flex items-center justify-center overflow-hidden group">
+                        <i class="fa-solid fa-brain text-6xl text-primary transition duration-500 group-hover:scale-125 group-hover:text-primaryLight"></i>
+                        <div class="absolute top-4 right-4 bg-purple-500 text-white text-xs font-bold px-3 py-1 rounded-full">Advanced</div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2">Quran Memorization</h4>
+                        <p class="text-gray-600 text-sm mb-4">A structured Hifz program with regular revisions to help students memorize the Quran by heart.</p>
+                        <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-100">
+                            <span class="text-primary font-bold">$50/mo</span>
+                            <a href="#payment" class="text-secondary hover:text-secondaryLight font-semibold text-sm">Enroll <i class="fa-solid fa-arrow-right ml-1"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course 4 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 transform hover:-translate-y-2 reveal delay-300">
+                    <div class="h-48 bg-emerald-100 relative flex items-center justify-center overflow-hidden group">
+                        <i class="fa-solid fa-hands-praying text-6xl text-primary transition duration-500 group-hover:scale-125 group-hover:text-primaryLight"></i>
+                        <div class="absolute top-4 right-4 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full">All Ages</div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2">Islamic Studies & Duas</h4>
+                        <p class="text-gray-600 text-sm mb-4">Learn essential daily supplications (Duas), Namaz, Kalimas, and basic Islamic history and manners.</p>
+                        <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-100">
+                            <span class="text-primary font-bold">$25/mo</span>
+                            <a href="#payment" class="text-secondary hover:text-secondaryLight font-semibold text-sm">Enroll <i class="fa-solid fa-arrow-right ml-1"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="payment" class="py-24 bg-white relative overflow-hidden">
+        <!-- Abstract BG Elements -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
+            <div class="absolute -top-40 -right-40 w-96 h-96 bg-emerald-50 rounded-full blur-3xl opacity-60"></div>
+            <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-amber-50 rounded-full blur-3xl opacity-60"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-primary font-bold tracking-wide uppercase text-sm mb-2">Enroll & Pay Securely</h2>
+                <h3 class="text-4xl font-bold font-amiri text-gray-900 mb-4">Complete Your Registration</h3>
+                <p class="mt-4 text-gray-600 max-w-2xl mx-auto">Choose your course plan and proceed with our secure payment gateway. Your data is encrypted and safe.</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-12 justify-center items-start">
+                
+                <!-- Payment Summary / Plan Selection -->
+                <div class="w-full lg:w-1/3 bg-gray-50 p-8 rounded-3xl shadow-sm border border-gray-100 reveal">
+                    <h4 class="text-2xl font-bold mb-6 border-b pb-4">Order Summary</h4>
+                    
+                    <div class="space-y-4 mb-6">
+                        <div class="flex flex-col gap-2">
+                            <label class="text-sm font-semibold text-gray-700">Select Plan</label>
+                            <select id="course-select" class="w-full p-3 rounded-xl border border-gray-300 outline-none focus:border-primary" onchange="updatePrice()">
+                                <option value="30">Noorani Qaida ($30/mo)</option>
+                                <option value="40">Tajweed Course ($40/mo)</option>
+                                <option value="50">Hifz Program ($50/mo)</option>
+                                <option value="25">Islamic Studies ($25/mo)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center py-4 border-t border-b border-gray-200 mb-6">
+                        <span class="text-gray-600">Subtotal</span>
+                        <span class="font-semibold text-gray-800" id="subtotal-price">$30.00</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xl font-bold">
+                        <span>Total Due</span>
+                        <span class="text-primary" id="total-price">$30.00</span>
+                    </div>
+                    
+                    <div class="mt-8 pt-6 border-t border-gray-200 flex items-center justify-center gap-4 text-gray-400">
+                        <i class="fa-brands fa-cc-visa text-3xl"></i>
+                        <i class="fa-brands fa-cc-mastercard text-3xl"></i>
+                        <i class="fa-brands fa-cc-paypal text-3xl"></i>
+                        <i class="fa-brands fa-cc-stripe text-3xl"></i>
+                    </div>
+                </div>
+
+                <!-- Payment Form UI (Mockup) -->
+                <div class="w-full lg:w-1/2 reveal delay-100">
+                    <div class="bg-white p-8 rounded-3xl shadow-2xl border border-gray-50">
+                        <div class="flex justify-between items-center mb-8">
+                            <h4 class="text-2xl font-bold">Payment Details</h4>
+                            <div class="flex items-center text-green-600 bg-green-50 px-3 py-1 rounded-full text-xs font-semibold">
+                                <i class="fa-solid fa-lock mr-2"></i> 256-bit Secure
+                            </div>
+                        </div>
+
+                        <!-- Credit Card Visual -->
+                        <div class="credit-card text-white p-6 rounded-2xl mb-8 relative overflow-hidden">
+                            <!-- Overlay Pattern -->
+                            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 20px 20px;"></div>
+                            <div class="relative z-10 flex justify-between items-start mb-8">
+                                <i class="fa-solid fa-microchip text-4xl text-yellow-400"></i>
+                                <i class="fa-brands fa-cc-visa text-4xl"></i>
+                            </div>
+                            <div class="relative z-10 text-2xl font-mono tracking-widest mb-4 opacity-90" id="card-display">
+                                •••• •••• •••• ••••
+                            </div>
+                            <div class="relative z-10 flex justify-between uppercase text-xs opacity-80">
+                                <span>Card Holder<br><span class="font-bold text-sm tracking-wider" id="name-display">YOUR NAME</span></span>
+                                <span>Expires<br><span class="font-bold text-sm tracking-wider" id="exp-display">MM/YY</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Form Fields -->
+                        <form id="payment-form" onsubmit="processPayment(event)">
+                            <div class="space-y-5">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Name on Card</label>
+                                    <input type="text" id="card-name" required oninput="document.getElementById('name-display').innerText = this.value || 'YOUR NAME'" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition bg-gray-50 focus:bg-white" placeholder="John Doe">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Card Number</label>
+                                    <div class="relative">
+                                        <input type="text" id="card-num" required maxlength="19" oninput="formatCard(this)" class="w-full px-4 py-3 pl-12 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition bg-gray-50 focus:bg-white" placeholder="0000 0000 0000 0000">
+                                        <i class="fa-regular fa-credit-card absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Expiry Date</label>
+                                        <input type="text" id="card-exp" required maxlength="5" oninput="formatExp(this)" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition bg-gray-50 focus:bg-white" placeholder="MM/YY">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">CVC</label>
+                                        <div class="relative">
+                                            <input type="password" required maxlength="3" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition bg-gray-50 focus:bg-white" placeholder="123">
+                                            <i class="fa-solid fa-circle-info absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 cursor-help" title="3 digits on back of card"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="submit" id="pay-btn" class="w-full bg-primary hover:bg-primaryLight text-white font-bold py-4 px-4 rounded-xl shadow-lg transition duration-300 transform hover:-translate-y-1 mt-6 flex items-center justify-center gap-2 text-lg">
+                                    <i class="fa-solid fa-lock"></i> Pay Securely
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-dark text-white pt-16 pb-8 border-t-4 border-secondary">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                <div class="md:col-span-1">
+                    <a href="#" class="text-2xl font-bold font-amiri text-white mb-4 block flex items-center gap-2">
+                        <i class="fa-solid fa-book-quran text-secondary"></i> Shahzaib<span class="text-secondary">Academy</span>
+                    </a>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                        Dedicated to spreading the light of the Quran globally. Certified tutors, flexible schedules, and comprehensive interactive learning.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-300 hover:bg-secondary hover:text-white transition"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-300 hover:bg-secondary hover:text-white transition"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-300 hover:bg-secondary hover:text-white transition"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-300 hover:bg-secondary hover:text-white transition"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-4 text-white">Quick Links</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#home" class="hover:text-secondary transition"><i class="fa-solid fa-chevron-right text-xs mr-2 text-primary"></i>Home</a></li>
+                        <li><a href="#trial" class="hover:text-secondary transition"><i class="fa-solid fa-chevron-right text-xs mr-2 text-primary"></i>Free Trial</a></li>
+                        <li><a href="#courses" class="hover:text-secondary transition"><i class="fa-solid fa-chevron-right text-xs mr-2 text-primary"></i>Courses</a></li>
+                        <li><a href="#payment" class="hover:text-secondary transition"><i class="fa-solid fa-chevron-right text-xs mr-2 text-primary"></i>Pricing</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-bold mb-4 text-white">Our Courses</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-secondary transition"><i class="fa-solid fa-chevron-right text-xs mr-2 text-primary"></i>Noorani Qaida</a></li>
+                        <li><a href="#" class="hover:text-secondary transition"><i class="fa-solid fa-chevron-right text-xs mr-2 text-primary"></i>Quran Reading</a></li>
+                        <li><a href="#" class="hover:text-secondary transition"><i class="fa-solid fa-chevron-right text-xs mr-2 text-primary"></i>Tajweed Rules</a></li>
+                        <li><a href="#" class="hover:text-secondary transition"><i class="fa-solid fa-chevron-right text-xs mr-2 text-primary"></i>Quran Hifz</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-bold mb-4 text-white">Contact Us</h4>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-location-dot mt-1 text-secondary"></i>
+                            <span>123 Knowledge Ave,<br>Global City, 10001</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-phone text-secondary"></i>
+                            <span>+1 (555) 123-4567</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-envelope text-secondary"></i>
+                            <span>info@shahzaibacademy.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <p>&copy; 2026 Shahzaib Quran Academy. All rights reserved.</p>
+                <div class="flex space-x-4 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div id="custom-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/60 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full mx-4 transform scale-95 opacity-0 transition-all duration-300" id="modal-content">
+            <div class="text-center">
+                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 text-green-500 text-4xl">
+                    <i class="fa-solid fa-check-circle"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-2" id="modal-title">Success</h3>
+                <p class="text-gray-600 mb-8" id="modal-desc">Action completed successfully.</p>
+                <button onclick="closeModal()" class="w-full bg-primary hover:bg-primaryLight text-white font-bold py-3 rounded-xl transition">
+                    Continue
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Mobile Menu Toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // 2. Sticky Navbar Styling on Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('bg-white/90', 'backdrop-blur-md', 'shadow-md');
+                nav.classList.remove('bg-transparent', 'py-2');
+            } else {
+                nav.classList.remove('bg-white/90', 'backdrop-blur-md', 'shadow-md');
+                nav.classList.add('bg-transparent', 'py-2');
+            }
+        });
+
+        // 3. Scroll Reveal Animation Logic
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal(); // trigger on load
+
+        // 4. Payment Form Logic & Mock UI updates
+        function updatePrice() {
+            const val = document.getElementById('course-select').value;
+            document.getElementById('subtotal-price').innerText = `$${val}.00`;
+            document.getElementById('total-price').innerText = `$${val}.00`;
+        }
+
+        function formatCard(input) {
+            let val = input.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            let formatted = '';
+            for(let i=0; i<val.length; i++) {
+                if(i > 0 && i % 4 === 0) formatted += ' ';
+                formatted += val[i];
+            }
+            input.value = formatted;
+            document.getElementById('card-display').innerText = formatted || '•••• •••• •••• ••••';
+        }
+
+        function formatExp(input) {
+            let val = input.value.replace(/\D/g, '');
+            if(val.length > 2) {
+                val = val.substring(0,2) + '/' + val.substring(2,4);
+            }
+            input.value = val;
+            document.getElementById('exp-display').innerText = val || 'MM/YY';
+        }
+
+        function processPayment(e) {
+            e.preventDefault();
+            const btn = document.getElementById('pay-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+            btn.disabled = true;
+
+            // Simulate network request
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                document.getElementById('payment-form').reset();
+                document.getElementById('card-display').innerText = '•••• •••• •••• ••••';
+                document.getElementById('name-display').innerText = 'YOUR NAME';
+                document.getElementById('exp-display').innerText = 'MM/YY';
+                
+                showModal('Payment Successful!', 'JazakAllah! Your enrollment is complete. Check your email for login details to access the student portal.');
+            }, 2000);
+        }
+
+        // 5. Custom Modal Logic (Replacing alerts)
+        function showModal(title, desc) {
+            const modal = document.getElementById('custom-modal');
+            const content = document.getElementById('modal-content');
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerText = desc;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            // tiny delay for animation
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            const content = document.getElementById('modal-content');
+            
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        // 6. Three.js Implementation for Rotating Islamic Star
+        function initThreeJS() {
+            const container = document.getElementById('hero-canvas');
+            
+            // Scene setup
+            const scene = new THREE.Scene();
+            // Optional: slight fog matching background
+            scene.fog = new THREE.FogExp2(0xe6f4ea, 0.002);
+
+            // Camera setup
+            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            
+            // Adjust camera position based on screen width (shift right on desktop to align with right empty column)
+            if (window.innerWidth >= 768) {
+                camera.position.z = 25;
+                camera.position.x = -8; // moves scene content to right
+            } else {
+                camera.position.z = 30;
+                camera.position.y = -8; // moves it down on mobile so it doesn't overlap text too much
+            }
+
+            // Renderer setup
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            // Soft shadows
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(10, 20, 15);
+            directionalLight.castShadow = true;
+            scene.add(directionalLight);
+
+            const pointLight = new THREE.PointLight(0xd97706, 1, 50); // Gold tinted light
+            pointLight.position.set(0, 0, 10);
+            scene.add(pointLight);
+
+            // Create Islamic Geometric 8-Pointed Star Shape
+            const shape = new THREE.Shape();
+            const points = 8;
+            const outerRadius = 6;
+            const innerRadius = 3.5;
+
+            for (let i = 0; i <= points * 2; i++) {
+                const angle = i * Math.PI / points;
+                const radius = i % 2 === 0 ? outerRadius : innerRadius;
+                if (i === 0) {
+                    shape.moveTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+                } else {
+                    shape.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+                }
+            }
+
+            // Extrude settings to make it 3D
+            const extrudeSettings = { 
+                depth: 1.5, 
+                bevelEnabled: true, 
+                bevelSegments: 4, 
+                steps: 2, 
+                bevelSize: 0.3, 
+                bevelThickness: 0.5 
+            };
+            const geometry = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+
+            // Center geometry
+            geometry.computeBoundingBox();
+            const xOffset = -0.5 * (geometry.boundingBox.max.x - geometry.boundingBox.min.x);
+            const yOffset = -0.5 * (geometry.boundingBox.max.y - geometry.boundingBox.min.y);
+            const zOffset = -0.5 * (geometry.boundingBox.max.z - geometry.boundingBox.min.z);
+            geometry.translate(xOffset, yOffset, zOffset);
+
+            // Beautiful Gold Material
+            const material = new THREE.MeshStandardMaterial({ 
+                color: 0xd97706, // Gold
+                metalness: 0.8,
+                roughness: 0.2,
+                envMapIntensity: 1.0,
+            });
+
+            const starMesh = new THREE.Mesh(geometry, material);
+            starMesh.castShadow = true;
+            starMesh.receiveShadow = true;
+            scene.add(starMesh);
+
+            // Add an inner ring for more detail
+            const ringGeo = new THREE.TorusGeometry( 2, 0.4, 16, 100 );
+            const ringMat = new THREE.MeshStandardMaterial({ 
+                color: 0x064e3b, // Emerald
+                metalness: 0.5,
+                roughness: 0.4
+            });
+            const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+            scene.add(ringMesh);
+
+            // Group them to rotate together
+            const group = new THREE.Group();
+            group.add(starMesh);
+            group.add(ringMesh);
+            scene.add(group);
+
+            // Mouse interaction setup
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - windowHalfX) * 0.001;
+                mouseY = (event.clientY - windowHalfY) * 0.001;
+            });
+
+            // Animation Loop
+            let time = 0;
+            function animate() {
+                requestAnimationFrame(animate);
+                time += 0.01;
+
+                // Base Rotation
+                group.rotation.y += 0.005;
+                group.rotation.x = Math.sin(time * 0.5) * 0.2; // Gentle tilt
+                
+                // Floating effect
+                group.position.y = Math.sin(time) * 1.5;
+
+                // Mouse follow logic (parallax)
+                targetX = mouseX * 2;
+                targetY = mouseY * 2;
+                
+                group.rotation.y += 0.05 * (targetX - group.rotation.y);
+                group.rotation.x += 0.05 * (targetY - group.rotation.x);
+
+                renderer.render(scene, camera);
+            }
+
+            // Handle Resize
+            window.addEventListener('resize', () => {
+                const width = container.clientWidth;
+                const height = container.clientHeight;
+                renderer.setSize(width, height);
+                camera.aspect = width / height;
+                
+                // Adjust camera on resize
+                if (window.innerWidth >= 768) {
+                    camera.position.z = 25;
+                    camera.position.x = -8;
+                    camera.position.y = 0;
+                } else {
+                    camera.position.z = 30;
+                    camera.position.x = 0;
+                    camera.position.y = -8;
+                }
+                
+                camera.updateProjectionMatrix();
+            });
+
+            animate();
+        }
+
+        // Initialize 3D on load
+        window.onload = function() {
+            initThreeJS();
+        };
+
+    </script>
+</body>
+</html>
